@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "Lightweight TypeScript middleware to identify AI crawlers, detect suspicious scraping activity, rate-limit traffic, and enforce crawler access policies.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Satya2205/AIScrapeShield.git"
+  },
+  "homepage": "https://github.com/Satya2205/AIScrapeShield#readme",
+  "bugs": {
+    "url": "https://github.com/Satya2205/AIScrapeShield/issues"
+  },
   "type": "module",
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
