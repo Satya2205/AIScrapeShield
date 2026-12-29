@@ -47,7 +47,7 @@
 14. [Testing & Verification Guide](#testing--verification-guide)
 15. [Troubleshooting & FAQ](#troubleshooting--faq)
 16. [Project Structure](#project-structure)
-17. [Development & Publishing to NPM](#development--publishing-to-npm)
+17. [Development & Contributing](#development--contributing)
 18. [License](#license)
 
 ---
@@ -108,8 +108,6 @@ AIScrapeShield is a modular **request inspection and policy-enforcement middlewa
 
 ## Installation
 
-### From NPM (Once Published)
-
 ```bash
 npm install aiscrapeshield
 ```
@@ -119,20 +117,6 @@ Other package managers:
 ```bash
 yarn add aiscrapeshield
 pnpm add aiscrapeshield
-```
-
-### From a Local Directory (Before Publishing)
-
-Useful when testing inside another Express project on your machine:
-
-```bash
-npm install C:\Users\satya\Desktop\LameCodingProjects\aiscrapeshield
-```
-
-### From GitHub
-
-```bash
-npm install github:your-username/aiscrapeshield
 ```
 
 > **Note:** `express` is declared as an **optional `peerDependency`**. Your application keeps its own copy of Express — AIScrapeShield never bundles a duplicate Express installation.
@@ -199,21 +183,23 @@ app.listen(3000);
 
 ### Try the Included Demo Server
 
-This repository includes a runnable Express demo in [`examples/demo.mjs`](examples/demo.mjs):
+The [GitHub repository](https://github.com/Satya2205/AIScrapeShield) includes a runnable Express demo in `examples/demo.mjs` *(excluded from the published npm tarball)*:
 
-```powershell
+```bash
 # Default: enforce mode (max 5 requests per 30 seconds)
 node examples/demo.mjs
 
 # Monitor mode (detect and log without blocking)
-$env:SHIELD_MODE = "monitor"; node examples/demo.mjs
+SHIELD_MODE=monitor node examples/demo.mjs
 
 # Disabled mode (skip all checks)
-$env:SHIELD_MODE = "disabled"; node examples/demo.mjs
+SHIELD_MODE=disabled node examples/demo.mjs
 
 # Custom port
-$env:PORT = "4000"; node examples/demo.mjs
+PORT=4000 node examples/demo.mjs
 ```
+
+*(On Windows PowerShell, set environment variables with `$env:SHIELD_MODE = "monitor"; node examples/demo.mjs`.)*
 
 ---
 
@@ -1071,66 +1057,63 @@ All built-in patterns are lowercase plain substrings stored in a frozen (`Object
 
 ### 1. Run Automated Checks
 
-```powershell
+```bash
 # Type-check with strict TypeScript
-npm.cmd run typecheck
+npm run typecheck
 
 # Run all 10 Vitest suites (unit, Express integration, and security tests)
-npm.cmd test
+npm test
 
 # Watch mode during development
-npm.cmd run test:watch
+npm run test:watch
 
 # Compile dual ESM + CJS output and module marker files
-npm.cmd run build
+npm run build
 ```
 
-### 2. Probe the Live Demo Server (`curl.exe` on Windows PowerShell)
+### 2. Probe the Live Demo Server
 
-Start `node examples/demo.mjs`, then run in a second terminal:
+Start `node examples/demo.mjs` (from the cloned GitHub repository), then run in a second terminal:
 
-```powershell
+```bash
 # Normal browser -> 200 OK
-curl.exe -i -A "Mozilla/5.0 Chrome/128.0" -H "Accept: text/html" -H "Accept-Language: en-US" http://127.0.0.1:3000/
+curl -i -A "Mozilla/5.0 Chrome/128.0" -H "Accept: text/html" -H "Accept-Language: en-US" http://127.0.0.1:3000/
 
 # AI crawlers -> 403 Forbidden (rule: "ai-crawler")
-curl.exe -i -A "GPTBot/1.2" http://127.0.0.1:3000/
-curl.exe -i -A "ClaudeBot/1.0" http://127.0.0.1:3000/
-curl.exe -i -A "PerplexityBot/1.0" http://127.0.0.1:3000/
+curl -i -A "GPTBot/1.2" http://127.0.0.1:3000/
+curl -i -A "ClaudeBot/1.0" http://127.0.0.1:3000/
+curl -i -A "PerplexityBot/1.0" http://127.0.0.1:3000/
 
 # Scraper -> 403 Forbidden (rule: "scraper")
-curl.exe -i -A "Scrapy/2.11.0" http://127.0.0.1:3000/
+curl -i -A "Scrapy/2.11.0" http://127.0.0.1:3000/
 
 # Search engine -> 200 OK (when within rate limit)
-curl.exe -i -A "Googlebot/2.1" http://127.0.0.1:3000/
+curl -i -A "Googlebot/2.1" http://127.0.0.1:3000/
 
 # Missing User-Agent & Accept -> 403 Forbidden (rule: "behavior-suspicious")
-curl.exe -i -A "" -H "Accept:" http://127.0.0.1:3000/
+curl -i -A "" -H "Accept:" http://127.0.0.1:3000/
 
 # Excluded path -> 200 OK even for GPTBot
-curl.exe -i -A "GPTBot/1.2" http://127.0.0.1:3000/health
+curl -i -A "GPTBot/1.2" http://127.0.0.1:3000/health
 
 # Generated robots.txt -> 200 OK
-curl.exe http://127.0.0.1:3000/robots.txt
-
-# Rate-limit burst (demo uses maxRequests: 5 per 30s)
-1..7 | ForEach-Object {
-  curl.exe -s -o NUL -w "Request $_ : %{http_code}`n" -A "Mozilla/5.0 Chrome/128.0" -H "Accept: text/html" -H "Accept-Language: en-US" http://127.0.0.1:3000/
-}
+curl http://127.0.0.1:3000/robots.txt
 ```
+
+*(On Windows PowerShell, use `curl.exe` instead of `curl` and `npm.cmd` instead of `npm`.)*
 
 ### 3. Verify Dual ESM and CommonJS Exports
 
-```powershell
-node -e "import('./dist/esm/index.js').then(m => console.log(m.detectBot('GPTBot/1.2')))"
-node -e "const m = require('./dist/cjs/index.js'); console.log(m.detectBot('ClaudeBot/1.0'))"
+```bash
+node -e "import('aiscrapeshield').then(m => console.log(m.detectBot('GPTBot/1.2')))"
+node -e "const m = require('aiscrapeshield'); console.log(m.detectBot('ClaudeBot/1.0'))"
 ```
 
 ### 4. Sweep Every Built-In AI Signature
 
-```powershell
+```bash
 node -e "
-import('./dist/esm/index.js').then(({ getSignaturesByCategory, BotDetector, PolicyEngine }) => {
+import('aiscrapeshield').then(({ getSignaturesByCategory, BotDetector, PolicyEngine }) => {
   const detector = new BotDetector();
   const policy = new PolicyEngine({ mode: 'enforce', blockAI: true, blockAIAssistants: true });
   const clean = { suspicious: false, score: 0, threshold: 50, signals: [], recentRequestCount: 1, uniquePathsInWindow: 1 };
@@ -1210,7 +1193,9 @@ aiscrapeshield/
 
 ---
 
-## Development & Publishing to NPM
+## Development & Contributing
+
+Contributions, bug reports, and new bot signatures are welcome via [GitHub Issues & Pull Requests](https://github.com/Satya2205/AIScrapeShield).
 
 ### Package Scripts
 
@@ -1224,22 +1209,7 @@ aiscrapeshield/
 
 ### Continuous Integration
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `npm ci`, `typecheck`, `test`, `build`, and `npm audit --audit-level=high` on Node.js `22` and `24` for pushes and pull requests to `main`.
-
-### Publishing Checklist
-
-1. Confirm `name` in `package.json` is available on npmjs.com (or switch to a scoped name like `@your-username/aiscrapeshield`).
-2. Bump `version` following semantic versioning (`npm version patch | minor | major`).
-3. Inspect the exact tarball contents:
-   ```powershell
-   npm.cmd pack --dry-run
-   ```
-   Verify only `LICENSE`, `README.md`, `package.json`, `dist/esm/`, and `dist/cjs/` are listed (no `src/`, `tests/`, `examples/`, or `.env*` files).
-4. Authenticate and publish:
-   ```powershell
-   npm.cmd login
-   npm.cmd publish --access public
-   ```
+`.github/workflows/ci.yml` runs `npm ci`, `typecheck`, `test`, `build`, and `npm audit --audit-level=high` on Node.js `22` and `24` for pushes and pull requests to `main`.
 
 ---
 
