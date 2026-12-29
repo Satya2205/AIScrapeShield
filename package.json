@@ -1,6 +1,6 @@
 {
   "name": "aiscrapeshield",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Lightweight TypeScript middleware to identify AI crawlers, detect suspicious scraping activity, rate-limit traffic, and enforce crawler access policies.",
   "license": "MIT",
   "repository": {
